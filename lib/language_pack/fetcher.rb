@@ -51,10 +51,16 @@ module LanguagePack
       }
       buildcurl_mapping.each do |k,v|
         if File.basename(binary, ".tgz") =~ v || File.basename(binary, ".tar.gz") =~ v
-          return "set -o pipefail; curl -L --get --fail --retry 3 #{buildcurl_url} -d recipe=#{k} -d version=#{$1} -d target=$TARGET #{rest.join(" ")}"
+          return "set -o pipefail; #{buildcurl_command} -L --get --fail --retry 3 #{buildcurl_url} -d recipe=#{k} -d version=#{$1} -d target=$TARGET #{rest.join(" ")}"
         end
       end
       "set -o pipefail; curl -L --fail --retry 3 --retry-delay 1 --connect-timeout #{curl_connect_timeout_in_seconds} --max-time #{curl_timeout_in_seconds} #{command}"
+    end
+
+    # pkgr images that carry their own compiler serve the request locally
+    def buildcurl_command
+      local_compiler = "/opt/pkgr/buildcurl/fetch"
+      File.executable?(local_compiler) ? local_compiler : "curl"
     end
 
     def buildcurl_url
