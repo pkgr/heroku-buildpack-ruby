@@ -155,6 +155,17 @@ replace(
 )
 
 replace(
+    "bin/support/download_ruby",
+    r'^(\s*)curl "\$@" (# -C - would return code 33 if unsupported by server)$',
+    '\\1# pkgr images that carry their own compiler serve the request locally\n'
+    '\\1local downloader=curl\n'
+    '\\1[ -x /opt/pkgr/buildcurl/fetch ] && downloader=/opt/pkgr/buildcurl/fetch\n'
+    '\\1"$downloader" "$@" \\2',
+    description="bootstrap ruby local compiler",
+    flags=re.MULTILINE,
+)
+
+replace(
     "lib/language_pack/fetcher.rb",
     r'(?ms)^    def curl_command\(command\)\n.*?^    def curl_timeout_in_seconds\n',
     """    def curl_command(command)\n"""
@@ -167,10 +178,16 @@ replace(
     """      }\n"""
     """      buildcurl_mapping.each do |k,v|\n"""
     """        if File.basename(binary, ".tgz") =~ v || File.basename(binary, ".tar.gz") =~ v\n"""
-    """          return "set -o pipefail; curl -L --get --fail --retry 3 #{buildcurl_url} -d recipe=#{k} -d version=#{$1} -d target=$TARGET #{rest.join(" ")}"\n"""
+    """          return "set -o pipefail; #{buildcurl_command} -L --get --fail --retry 3 #{buildcurl_url} -d recipe=#{k} -d version=#{$1} -d target=$TARGET #{rest.join(" ")}"\n"""
     """        end\n"""
     """      end\n"""
     """      "set -o pipefail; curl -L --fail --retry 3 --retry-delay 1 --connect-timeout #{curl_connect_timeout_in_seconds} --max-time #{curl_timeout_in_seconds} #{command}"\n"""
+    """    end\n"""
+    """\n"""
+    """    # pkgr images that carry their own compiler serve the request locally\n"""
+    """    def buildcurl_command\n"""
+    """      local_compiler = "/opt/pkgr/buildcurl/fetch"\n"""
+    """      File.executable?(local_compiler) ? local_compiler : "curl"\n"""
     """    end\n"""
     """\n"""
     """    def buildcurl_url\n"""
