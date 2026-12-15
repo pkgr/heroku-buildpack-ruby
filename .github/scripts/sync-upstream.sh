@@ -149,7 +149,7 @@ replace(
 replace(
     "bin/support/download_ruby",
     r'^\s*heroku_buildpack_ruby_url=\$\(ruby_url "\$STACK" "\$\{BASH_REMATCH\[1\]\}"\)$',
-    '    heroku_buildpack_ruby_url="${BUILDCURL_URL:="https://buildcurl.com"}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"',
+    '    heroku_buildpack_ruby_url="${BUILDCURL_URL:-https://buildcurl.com}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"',
     description="bootstrap ruby buildcurl URL",
     flags=re.MULTILINE,
 )
@@ -158,9 +158,9 @@ replace(
     "bin/support/download_ruby",
     r'^(\s*)curl "\$@" (# -C - would return code 33 if unsupported by server)$',
     '\\1# pkgr images that carry their own compiler serve the request locally\n'
-    '\\1local downloader=curl\n'
-    '\\1[ -x /opt/pkgr/buildcurl/fetch ] && downloader=/opt/pkgr/buildcurl/fetch\n'
-    '\\1"$downloader" "$@" \\2',
+    '\\1local downloader=(curl --proto-redir =https)\n'
+    '\\1[ -x /opt/pkgr/buildcurl/fetch ] && downloader=(/opt/pkgr/buildcurl/fetch)\n'
+    '\\1"${downloader[@]}" "$@" \\2',
     description="bootstrap ruby local compiler",
     flags=re.MULTILINE,
 )
@@ -187,7 +187,7 @@ replace(
     """    # pkgr images that carry their own compiler serve the request locally\n"""
     """    def buildcurl_command\n"""
     """      local_compiler = "/opt/pkgr/buildcurl/fetch"\n"""
-    """      File.executable?(local_compiler) ? local_compiler : "curl"\n"""
+    """      File.executable?(local_compiler) ? local_compiler : "curl --proto-redir =https"\n"""
     """    end\n"""
     """\n"""
     """    def buildcurl_url\n"""
