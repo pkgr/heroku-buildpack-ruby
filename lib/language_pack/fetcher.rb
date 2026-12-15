@@ -60,7 +60,7 @@ module LanguagePack
     # pkgr images that carry their own compiler serve the request locally
     def buildcurl_command
       local_compiler = "/opt/pkgr/buildcurl/fetch"
-      File.executable?(local_compiler) ? local_compiler : "curl"
+      File.executable?(local_compiler) ? local_compiler : "curl --proto-redir =https"
     end
 
     def buildcurl_url
