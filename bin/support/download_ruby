@@ -19,7 +19,10 @@ curl_retry_on_18() {
   local ec=18;
   local attempts=0;
   while (( ec == 18 && attempts++ < 3 )); do
-    curl "$@" # -C - would return code 33 if unsupported by server
+    # pkgr images that carry their own compiler serve the request locally
+    local downloader=(curl --proto-redir =https)
+    [ -x /opt/pkgr/buildcurl/fetch ] && downloader=(/opt/pkgr/buildcurl/fetch)
+    "${downloader[@]}" "$@" # -C - would return code 33 if unsupported by server
     ec=$?
   done
   return $ec
@@ -42,7 +45,7 @@ ruby_url() {
 regex=".*ruby_version = [\'\"]([0-9]+\.[0-9]+\.[0-9]+)[\'\"].*"
 if [[ $(cat "$BIN_DIR/../buildpack.toml") =~ $regex ]]
   then
-    heroku_buildpack_ruby_url="${BUILDCURL_URL:="buildcurl.com"}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"
+    heroku_buildpack_ruby_url="${BUILDCURL_URL:-https://buildcurl.com}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"
   else
     heroku_buildpack_ruby_url=""
     echo "Could not detect ruby version to bootstrap"
