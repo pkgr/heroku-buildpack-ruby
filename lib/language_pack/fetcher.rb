@@ -64,7 +64,7 @@ module LanguagePack
     end
 
     def buildcurl_url
-      ENV['BUILDCURL_URL'] || "buildcurl.com"
+      ENV['BUILDCURL_URL'] || "https://buildcurl.com"
     end
 
     def curl_timeout_in_seconds
