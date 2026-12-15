@@ -149,7 +149,7 @@ replace(
 replace(
     "bin/support/download_ruby",
     r'^\s*heroku_buildpack_ruby_url=\$\(ruby_url "\$STACK" "\$\{BASH_REMATCH\[1\]\}"\)$',
-    '    heroku_buildpack_ruby_url="${BUILDCURL_URL:="buildcurl.com"}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"',
+    '    heroku_buildpack_ruby_url="${BUILDCURL_URL:="https://buildcurl.com"}?recipe=ruby&version=${BASH_REMATCH[1]}&target=$TARGET"',
     description="bootstrap ruby buildcurl URL",
     flags=re.MULTILINE,
 )
@@ -191,7 +191,7 @@ replace(
     """    end\n"""
     """\n"""
     """    def buildcurl_url\n"""
-    """      ENV['BUILDCURL_URL'] || "buildcurl.com"\n"""
+    """      ENV['BUILDCURL_URL'] || "https://buildcurl.com"\n"""
     """    end\n"""
     """\n"""
     """    def curl_timeout_in_seconds\n""",
